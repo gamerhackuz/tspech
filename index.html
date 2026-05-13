@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matn O'quvchi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; color: white; }
+        .card { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 25px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); width: 100%; max-width: 450px; }
+        h2 { text-align: center; margin-bottom: 20px; }
+        textarea { width: 100%; height: 100px; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 8px; resize: none; margin-bottom: 15px; outline: none; }
+        textarea:focus { border-color: #60a5fa; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        label { font-size: 13px; color: #cbd5e1; display: flex; flex-direction: column; gap: 5px; }
+        select, input { background: rgba(0,0,0,0.3); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 8px; border-radius: 6px; }
+        .btns { display: flex; gap: 10px; }
+        button { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; }
+        .play { background: #10b981; }
+        .pause { background: #f59e0b; }
+        .stop { background: #ef4444; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🔊 Matn O'quvchi</h2>
+        <textarea id="text" placeholder="O'qilishi kerak bo'lgan matnni yozing...">Salom, bu matn o'quvchi dastur. Siz istalgan matnni shu yerga yozib, tinglashingiz mumkin.</textarea>
+        <div class="controls">
+            <label>Ovoz <select id="voice"></select></label>
+            <label>Tezlik <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"></label>
+            <label>Balandlik <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1"></label>
+        </div>
+        <div class="btns">
+            <button class="play" onclick="speak()">▶ O'qish</button>
+            <button class="pause" onclick="pause()">⏸ Pauza</button>
+            <button class="stop" onclick="stop()">⏹ To'xtatish</button>
+        </div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        const voiceSelect = document.getElementById('voice');
+        let voices = [];
+
+        function loadVoices() {
+            voices = synth.getVoices();
+            voiceSelect.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+        }
+        synth.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        function speak() {
+            if (synth.speaking) synth.cancel();
+            const text = document.getElementById('text').value;
+            if (!text) return;
+
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.voice = voices[voiceSelect.value] || voices[0];
+            utter.rate = parseFloat(document.getElementById('rate').value);
+            utter.pitch = parseFloat(document.getElementById('pitch').value);
+            synth.speak(utter);
+        }
+
+        function pause() { synth.paused ? synth.resume() : synth.pause(); }
+        function stop() { synth.cancel(); }
+    </script>
+</body>
+</html>
